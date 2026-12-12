@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}{{ interview_session['category'] }} Interview — InterviewPrep{% endblock %}
+{% block bodyclass %}interview-page{% endblock %}
+
+{% block content %}
+<div class="interview-shell"
+     data-session-id="{{ interview_session['id'] }}"
+     data-total="{{ interview_session['total_questions'] }}">
+
+  <header class="interview-header">
+    <div>
+      <span class="pill pill-category">{{ interview_session['category'] }} interview</span>
+      <h1 id="progressTitle">Question <span id="qCurrent">1</span> of {{ interview_session['total_questions'] }}</h1>
+    </div>
+    <div class="timer-block">
+      <span class="timer-label">Time on this question</span>
+      <span class="timer-value mono" id="timerDisplay">00:00</span>
+    </div>
+  </header>
+
+  <div class="progress-track">
+    <div class="progress-fill" id="progressFill"></div>
+  </div>
+
+  <div class="chat-window card" id="chatWindow">
+    <!-- messages injected by JS -->
+  </div>
+
+  <form class="chat-input-row" id="answerForm">
+    <button type="button" class="btn btn-icon" id="micBtn" title="Voice input (speech-to-text)">🎙️</button>
+    <textarea id="answerInput" placeholder="Type your answer here..." rows="2" required></textarea>
+    <button type="submit" class="btn btn-primary" id="sendBtn">Send</button>
+  </form>
+  <p class="muted small mic-hint" id="micHint">Voice input uses your browser's speech recognition (Chrome/Edge). Click the mic and speak.</p>
+
+  <!-- data passed from Flask -->
+  <script id="questionData" type="application/json">{{ questions | tojson }}</script>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/interview.js') }}"></script>
+{% endblock %}

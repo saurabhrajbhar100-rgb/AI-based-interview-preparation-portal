@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Log in — InterviewPrep{% endblock %}
+{% block bodyclass %}auth-page{% endblock %}
+
+{% block content %}
+<div class="auth-shell">
+  <div class="auth-side">
+    <div class="auth-side-inner">
+      <div class="brand brand-lg"><span class="brand-mark">◈</span> Interview<span class="brand-accent">Prep</span></div>
+      <h1 class="auth-headline">Rehearse the room<br>before you're in it.</h1>
+      <p class="auth-sub">Practice HR, technical, and aptitude interviews with an AI panel that scores every answer and tells you exactly what to fix.</p>
+      <ul class="auth-points">
+        <li><span class="dot"></span> Instant scoring on a 0–10 scale</li>
+        <li><span class="dot"></span> Question-by-question feedback &amp; tips</li>
+        <li><span class="dot"></span> Track weak areas over time</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="auth-form-wrap">
+    <div class="auth-card card">
+      <h2>Welcome back</h2>
+      <p class="muted">Log in to continue your prep.</p>
+
+      <form method="POST" action="{{ url_for('login') }}" class="form">
+        <label class="field">
+          <span>Username or email</span>
+          <input type="text" name="username" required autofocus placeholder="yourname">
+        </label>
+        <label class="field">
+          <span>Password</span>
+          <input type="password" name="password" required placeholder="••••••••">
+        </label>
+        <button type="submit" class="btn btn-primary btn-block">Log in</button>
+      </form>
+
+      <p class="auth-switch">New here? <a href="{{ url_for('signup') }}">Create an account</a></p>
+    </div>
+  </div>
+</div>
+{% endblock %}

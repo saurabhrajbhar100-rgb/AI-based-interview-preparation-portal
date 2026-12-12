@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}Results — InterviewPrep{% endblock %}
+
+{% block content %}
+<div class="page-shell">
+
+  <header class="page-header">
+    <div>
+      <span class="pill pill-category">{{ interview_session['category'] }} interview</span>
+      <h1>Your feedback report</h1>
+      <p class="muted">Completed {{ interview_session['completed_at'][:10] if interview_session['completed_at'] else '' }}</p>
+    </div>
+    <div class="readiness-dial" id="resultDial" data-score="{{ interview_session['average_score'] or 0 }}">
+      <svg viewBox="0 0 120 120" class="dial-svg">
+        <circle cx="60" cy="60" r="52" class="dial-track"></circle>
+        <circle cx="60" cy="60" r="52" class="dial-progress" id="dialProgressResult"></circle>
+      </svg>
+      <div class="dial-label">
+        <span class="dial-score">{{ interview_session['average_score'] }}</span>
+        <span class="dial-sub">overall score</span>
+      </div>
+    </div>
+  </header>
+
+  {% if best and worst %}
+  <section class="dashboard-grid">
+    <div class="card highlight-card highlight-good">
+      <span class="highlight-tag">Strongest answer</span>
+      <p class="highlight-q">{{ best['question_text'] }}</p>
+      <span class="highlight-score mono">{{ best['score'] }}/10</span>
+      <p class="muted small">{{ best['feedback'] }}</p>
+    </div>
+    <div class="card highlight-card highlight-weak">
+      <span class="highlight-tag">Needs the most work</span>
+      <p class="highlight-q">{{ worst['question_text'] }}</p>
+      <span class="highlight-score mono">{{ worst['score'] }}/10</span>
+      <p class="muted small">{{ worst['feedback'] }}</p>
+    </div>
+  </section>
+  {% endif %}
+
+  <section class="card panel">
+    <div class="panel-head">
+      <h3>Question-by-question breakdown</h3>
+    </div>
+    <div class="qa-list">
+      {% for a in answers %}
+        <div class="qa-item">
+          <div class="qa-item-head">
+            <span class="qa-index">Q{{ loop.index }}</span>
+            <p class="qa-question">{{ a['question_text'] }}</p>
+            <span class="score-badge score-{{ 'good' if a['score'] >= 7 else ('mid' if a['score'] >= 4 else 'low') }}">
+              {{ a['score'] if a['score'] is not none else '—' }}/10
+            </span>
+          </div>
+          <div class="qa-answer">
+            <span class="qa-tag">Your answer</span>
+            <p>{{ a['answer_text'] }}</p>
+          </div>
+          <div class="qa-feedback">
+            <div>
+              <span class="qa-tag">Feedback</span>
+              <p>{{ a['feedback'] }}</p>
+            </div>
+            <div>
+              <span class="qa-tag">Suggestion</span>
+              <p>{{ a['tips'] }}</p>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <div class="result-actions">
+    <a href="{{ url_for('dashboard') }}" class="btn btn-ghost">Back to dashboard</a>
+    <form method="POST" action="{{ url_for('start_interview', category=interview_session['category']) }}">
+      <button type="submit" class="btn btn-primary">Retry this track</button>
+    </form>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/result.js') }}"></script>
+{% endblock %}

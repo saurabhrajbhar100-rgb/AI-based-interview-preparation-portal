@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — InterviewPrep{% endblock %}
+
+{% block content %}
+<div class="page-shell">
+
+  <header class="page-header">
+    <div>
+      <h1>Welcome back, {{ user['username'] }}</h1>
+      <p class="muted">Pick a track below to start a new mock interview.</p>
+    </div>
+    <div class="readiness-dial" id="readinessDial" data-score="{{ overall_avg or 0 }}">
+      <svg viewBox="0 0 120 120" class="dial-svg">
+        <circle cx="60" cy="60" r="52" class="dial-track"></circle>
+        <circle cx="60" cy="60" r="52" class="dial-progress" id="dialProgress"></circle>
+      </svg>
+      <div class="dial-label">
+        <span class="dial-score">{{ overall_avg if overall_avg is not none else '—' }}</span>
+        <span class="dial-sub">readiness</span>
+      </div>
+    </div>
+  </header>
+
+  <section class="category-grid">
+    <form method="POST" action="{{ url_for('start_interview', category='HR') }}" class="category-card card">
+      <span class="category-icon">🗣️</span>
+      <h3>HR Round</h3>
+      <p class="muted">Behavioral &amp; culture-fit questions. 5 questions per session.</p>
+      <button type="submit" class="btn btn-primary btn-block">Start HR interview</button>
+    </form>
+
+    <form method="POST" action="{{ url_for('start_interview', category='Technical') }}" class="category-card card">
+      <span class="category-icon">💻</span>
+      <h3>Technical Round</h3>
+      <p class="muted">Systems, data structures &amp; problem solving.</p>
+      <button type="submit" class="btn btn-primary btn-block">Start technical interview</button>
+    </form>
+
+    <form method="POST" action="{{ url_for('start_interview', category='Aptitude') }}" class="category-card card">
+      <span class="category-icon">🧮</span>
+      <h3>Aptitude Round</h3>
+      <p class="muted">Quantitative &amp; logical reasoning questions.</p>
+      <button type="submit" class="btn btn-primary btn-block">Start aptitude interview</button>
+    </form>
+  </section>
+
+  <section class="dashboard-grid">
+
+    <div class="card panel">
+      <div class="panel-head">
+        <h3>Progress over time</h3>
+        <span class="muted small">Average score per completed session</span>
+      </div>
+      <canvas id="progressChart" height="140"></canvas>
+    </div>
+
+    <div class="card panel">
+      <div class="panel-head">
+        <h3>Category breakdown</h3>
+        <span class="muted small">Your weakest area is highlighted</span>
+      </div>
+      {% if category_averages %}
+        <div class="category-bars">
+          {% for cat, avg in category_averages.items() %}
+            <div class="category-bar-row {% if cat == weakest_category %}is-weak{% endif %}">
+              <span class="bar-label">{{ cat }} {% if cat == weakest_category %}<span class="weak-tag">weakest</span>{% endif %}</span>
+              <div class="bar-track">
+                <div class="bar-fill" style="width: {{ (avg / 10 * 100) | round(0, 'floor') }}%;"></div>
+              </div>
+              <span class="bar-value mono">{{ avg }}/10</span>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="muted">Complete an interview to see your category breakdown here.</p>
+      {% endif %}
+    </div>
+
+  </section>
+
+  <section class="dashboard-grid">
+
+    <div class="card panel">
+      <div class="panel-head">
+        <h3>Session history</h3>
+      </div>
+      {% if sessions %}
+        <table class="table">
+          <thead>
+            <tr><th>Category</th><th>Status</th><th>Score</th><th>Date</th><th></th></tr>
+          </thead>
+          <tbody>
+            {% for s in sessions %}
+              <tr>
+                <td>{{ s['category'] }}</td>
+                <td><span class="status-pill status-{{ s['status'] }}">{{ s['status'].replace('_', ' ') }}</span></td>
+                <td class="mono">{{ s['average_score'] if s['average_score'] is not none else '—' }}</td>
+                <td class="muted small">{{ s['created_at'][:10] }}</td>
+                <td>
+                  {% if s['status'] == 'completed' %}
+                    <a href="{{ url_for('result', session_id=s['id']) }}" class="link">View feedback</a>
+                  {% else %}
+                    <a href="{{ url_for('interview', session_id=s['id']) }}" class="link">Resume</a>
+                  {% endif %}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% else %}
+        <p class="muted">No sessions yet — start your first mock interview above.</p>
+      {% endif %}
+    </div>
+
+    <div class="card panel">
+      <div class="panel-head">
+        <h3>Leaderboard</h3>
+        <span class="muted small">Top average scores across all users</span>
+      </div>
+      {% if leaderboard %}
+        <ol class="leaderboard-list">
+          {% for row in leaderboard %}
+            <li>
+              <span class="lb-rank">{{ loop.index }}</span>
+              <span class="lb-name">{{ row['username'] }}</span>
+              <span class="lb-meta muted small">{{ row['sessions_completed'] }} sessions</span>
+              <span class="lb-score mono">{{ row['avg_score'] }}</span>
+            </li>
+          {% endfor %}
+        </ol>
+      {% else %}
+        <p class="muted">No completed sessions yet. Be the first on the board!</p>
+      {% endif %}
+      <p class="muted small ai-status-note">AI engine: {{ ai_status }}</p>
+    </div>
+
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
+<script>
+  window.__chartLabels = {{ chart_labels | tojson }};
+  window.__chartScores = {{ chart_scores | tojson }};
+</script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}
